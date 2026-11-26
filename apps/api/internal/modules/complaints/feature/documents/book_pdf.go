@@ -7,6 +7,7 @@ import (
 	"io"
 
 	pdfapi "github.com/pdfcpu/pdfcpu/pkg/api"
+	"golang.org/x/sync/errgroup"
 	"openreclamos.com/api/internal/shared/auth"
 	"openreclamos.com/api/internal/shared/constants"
 	"openreclamos.com/api/internal/shared/database/models"
@@ -15,6 +16,8 @@ import (
 	"openreclamos.com/api/internal/shared/storage"
 	"openreclamos.com/api/internal/shared/utils"
 )
+
+const bookDocumentConcurrency = 5
 
 func (f *Feature) bookPDF(
 	ctx context.Context,
@@ -51,21 +54,14 @@ func (f *Feature) bookPDF(
 		return operation.File(cover, fileName, constants.ContentTypePDF), nil
 	}
 
+	complaintDocuments, err := loadBookDocuments(ctx, rows, f.bookDocument)
+	if err != nil {
+		return operation.Output{}, err
+	}
+
 	documents := make([]io.ReadSeeker, 0, len(rows)+1)
 	documents = append(documents, bytes.NewReader(cover))
-
-	for _, complaint := range rows {
-		if err := ctx.Err(); err != nil {
-			return operation.Output{}, err
-		}
-
-		document, err := f.bookDocument(ctx, complaint.Complaint)
-		if err != nil {
-			return operation.Output{}, fmt.Errorf("constancia %s: %w", complaint.Correlative, err)
-		}
-
-		documents = append(documents, bytes.NewReader(document))
-	}
+	documents = append(documents, complaintDocuments...)
 
 	var merged bytes.Buffer
 
@@ -74,6 +70,48 @@ func (f *Feature) bookPDF(
 	}
 
 	return operation.File(merged.Bytes(), fileName, constants.ContentTypePDF), nil
+}
+
+func loadBookDocuments(
+	ctx context.Context,
+	rows []repository.ComplaintListItem,
+	load func(context.Context, models.Complaint) ([]byte, error),
+) ([]io.ReadSeeker, error) {
+	documents := make([]io.ReadSeeker, len(rows))
+	group, loadContext := errgroup.WithContext(ctx)
+	group.SetLimit(bookDocumentConcurrency)
+
+	for index, complaint := range rows {
+		if loadContext.Err() != nil {
+			break
+		}
+
+		group.Go(func() error {
+			if err := loadContext.Err(); err != nil {
+				return err
+			}
+
+			document, err := load(loadContext, complaint.Complaint)
+			if err != nil {
+				return fmt.Errorf("constancia %s: %w", complaint.Correlative, err)
+			}
+
+			// cada tarea escribe en su lugar para mantener el orden del libro.
+			documents[index] = bytes.NewReader(document)
+
+			return nil
+		})
+	}
+
+	if err := group.Wait(); err != nil {
+		return nil, err
+	}
+
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
+	return documents, nil
 }
 
 func (f *Feature) bookDocument(ctx context.Context, complaint models.Complaint) ([]byte, error) {

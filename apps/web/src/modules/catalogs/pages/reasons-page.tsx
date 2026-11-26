@@ -165,6 +165,12 @@ function ReasonsPageContent() {
 				</Button>
 			</div>
 
+			<p className='rounded-lg border bg-muted/50 p-4 text-sm text-muted-foreground'>
+				Cada motivo necesita al menos un submotivo para aparecer en el
+				formulario de reclamos. Los motivos sin submotivos no se
+				muestran al consumidor.
+			</p>
+
 			{error && (
 				<p role='alert'>
 					{error}

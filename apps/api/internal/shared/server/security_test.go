@@ -8,6 +8,46 @@ import (
 	"time"
 )
 
+func TestSecurityHeaders(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		method string
+		url    string
+		origin string
+		status int
+	}{
+		{"https", http.MethodGet, "https://example.com/", "", http.StatusOK},
+		{"http_behind_proxy", http.MethodGet, "http://example.com/", "", http.StatusOK},
+		{"rejected_origin", http.MethodGet, "https://example.com/", "https://other.example.com", http.StatusForbidden},
+		{"preflight", http.MethodOptions, "https://example.com/", "https://example.com", http.StatusNoContent},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			handler := Security(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				w.WriteHeader(http.StatusOK)
+			}), []string{"https://example.com"})
+			request := httptest.NewRequest(test.method, test.url, nil)
+			request.Header.Set("Origin", test.origin)
+			response := httptest.NewRecorder()
+
+			handler.ServeHTTP(response, request)
+
+			if response.Code != test.status {
+				t.Fatalf("status %d, esperado %d", response.Code, test.status)
+			}
+
+			for name, expected := range map[string]string{
+				"X-Content-Type-Options":    "nosniff",
+				"X-Frame-Options":           "SAMEORIGIN",
+				"Strict-Transport-Security": "max-age=31536000",
+			} {
+				if actual := response.Header().Get(name); actual != expected {
+					t.Errorf("cabecera %s: %q, esperado %q", name, actual, expected)
+				}
+			}
+		})
+	}
+}
+
 func TestLimiterIsBoundedAndReclaimsExpiredEntries(t *testing.T) {
 	now := time.Now()
 	limiter := rateLimiter{entries: map[string]rateEntry{}, capacity: 2}

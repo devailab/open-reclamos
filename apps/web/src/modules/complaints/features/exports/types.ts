@@ -27,7 +27,7 @@ export const EXPORT_FORMAT_OPTIONS: Array<{
 	{
 		value: 'csv',
 		label: 'CSV',
-		description: 'Tabla en formato separado por punto y coma',
+		description: 'Tabla en formato separado por comas',
 	},
 	{
 		value: 'xlsx',

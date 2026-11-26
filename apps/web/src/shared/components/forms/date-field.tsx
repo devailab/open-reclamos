@@ -1,3 +1,4 @@
+import { startOfDay } from 'date-fns'
 import {
 	type FC,
 	type ReactNode,
@@ -98,6 +99,7 @@ const DateField: FC<DateFieldProps> = ({
 				<PopoverTrigger
 					render={
 						<Button
+							type='button'
 							variant='outline'
 							id={inputId}
 							disabled={disabled}
@@ -119,16 +121,18 @@ const DateField: FC<DateFieldProps> = ({
 				<PopoverContent className='w-auto p-0' align='start'>
 					<Calendar
 						mode='single'
+						required
 						selected={value || undefined}
+						defaultMonth={value ?? undefined}
 						onSelect={handleSelect}
 						captionLayout='dropdown'
 						startMonth={minDate}
 						endMonth={maxDate}
 						disabled={(date) => {
-							if (minDate && date < minDate) {
+							if (minDate && date < startOfDay(minDate)) {
 								return true
 							}
-							if (maxDate && date > maxDate) {
+							if (maxDate && date > startOfDay(maxDate)) {
 								return true
 							}
 							return false
