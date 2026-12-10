@@ -109,7 +109,7 @@ export function SetupStepStore({
 	}
 
 	return (
-		<form onSubmit={handleSubmit} className='space-y-4'>
+		<form noValidate onSubmit={handleSubmit} className='space-y-4'>
 			{organizationName && (
 				<div className='flex items-center gap-2 rounded-lg border bg-muted/50 px-4 py-3 text-sm'>
 					<span className='text-muted-foreground'>
