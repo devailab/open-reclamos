@@ -1,9 +1,12 @@
 import { fileURLToPath } from 'node:url'
 
 export const root = fileURLToPath(new URL('..', import.meta.url)).replace(
-	/\/$/,
+	/[\\/]$/,
 	'',
 )
+
+// windows solo ejecuta binarios que terminan en .exe
+export const exe = process.platform === 'win32' ? '.exe' : ''
 
 export async function run(command: string[], cwd = root, env = process.env) {
 	const child = Bun.spawn(command, {
