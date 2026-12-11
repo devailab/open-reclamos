@@ -6,13 +6,7 @@ const binary = `${root}/.cache/open-reclamos${exe}`
 await mkdir(`${root}/.cache`, { recursive: true })
 
 await run(
-	[
-		'go',
-		'build',
-		'-o',
-		binary,
-		'./cmd/open-reclamos',
-	],
+	['go', 'build', '-o', binary, './cmd/open-reclamos'],
 	`${root}/apps/api`,
 )
 
