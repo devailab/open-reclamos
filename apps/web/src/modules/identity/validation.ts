@@ -30,8 +30,8 @@ export const validateLoginPassword = (value: string | null): string | null => {
 export const validatePassword = (value: string | null): string | null => {
 	const length = new TextEncoder().encode(value ?? '').length
 
-	return length < 12 || length > 256
-		? 'La contraseña debe tener entre 12 y 256 caracteres.'
+	return length < 8 || length > 256
+		? 'La contraseña debe tener entre 8 y 256 caracteres.'
 		: null
 }
 

@@ -49,7 +49,8 @@ type StoreFormValues = {
 
 const INITIAL_VALUES: StoreFormValues = {
 	name: null,
-	type: null,
+	type:
+		STORE_TYPE_OPTIONS.find((option) => option.value === 'virtual') ?? null,
 	color: DEFAULT_STORE_COLOR,
 	ubigeoOption: null,
 	addressType: null,
