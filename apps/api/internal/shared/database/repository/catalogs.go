@@ -23,6 +23,16 @@ func (r *Repository) SearchUbigeos(ctx context.Context, search string) ([]models
 	return out, err
 }
 
+// ListAllUbigeos devuelve todos los distritos, solo con los campos que muestra el selector.
+func (r *Repository) ListAllUbigeos(ctx context.Context) ([]models.Ubigeo, error) {
+	out := []models.Ubigeo{}
+
+	err := r.conn(ctx).Select("id", "department", "province", "district").
+		Order("department, province, district").Find(&out).Error
+
+	return out, err
+}
+
 func (r *Repository) FindUbigeosByCode(ctx context.Context, code string) ([]models.Ubigeo, error) {
 	out := []models.Ubigeo{}
 

@@ -32,28 +32,23 @@ async function action<T>(
 	}
 }
 
-async function getCountries(signal?: AbortSignal): Promise<CountryOption[]> {
-	const pageSize = 100
-	const first = await publicRPC<WirePage>(
-		OpListCountries,
-		{ page: 1, pageSize },
-		signal,
-	)
-	const pageCount = Math.ceil(first.total / pageSize)
+let countriesPromise: Promise<CountryOption[]> | null = null
 
-	const remaining = await Promise.all(
-		Array.from({ length: Math.max(0, pageCount - 1) }, (_, index) =>
-			publicRPC<WirePage>(
-				OpListCountries,
-				{ page: index + 2, pageSize },
-				signal,
-			),
-		),
-	)
+function getCountries(signal?: AbortSignal): Promise<CountryOption[]> {
+	signal?.throwIfAborted()
 
-	return [first, ...remaining].flatMap((page) =>
-		(page.rows ?? []).map((row) => presentation<CountryOption>(row)),
-	)
+	countriesPromise ??= publicRPC<WirePage>(OpListCountries, {
+		filters: { all: true },
+	})
+		.then((page) =>
+			(page.rows ?? []).map((row) => presentation<CountryOption>(row)),
+		)
+		.catch((error) => {
+			countriesPromise = null
+			throw error
+		})
+
+	return countriesPromise
 }
 
 export interface PublicStore {
@@ -165,14 +160,91 @@ export function trackComplaint(code: string, organizationSlug: string) {
 	})
 }
 
-export async function searchUbigeos(search: string) {
+interface UbigeoOption {
+	value: string
+	label: string
+	district: string
+	haystack: string
+}
+
+const UBIGEO_EMPTY_QUERY_LIMIT = 100
+const UBIGEO_RESULT_LIMIT = 200
+
+let ubigeosPromise: Promise<UbigeoOption[]> | null = null
+
+const normalize = (value: string) =>
+	value
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+
+async function fetchAllUbigeos(): Promise<UbigeoOption[]> {
 	const result = await publicRPC<WirePage>(OpListUbigeos, {
-		filters: { search },
-		pageSize: 100,
+		filters: { all: true },
 	})
 
-	return (result.rows ?? []).map((row) => ({
-		value: String(row.id),
-		label: [row.district, row.province, row.department].join(', '),
-	}))
+	return (result.rows ?? []).map((row) => {
+		const label = [row.district, row.province, row.department].join(', ')
+
+		return {
+			value: String(row.id),
+			label,
+			district: normalize(String(row.district ?? '')),
+			haystack: normalize(label),
+		}
+	})
+}
+
+/** Descarga todos los distritos una sola vez y los guarda en caché. */
+export function loadUbigeos() {
+	ubigeosPromise ??= fetchAllUbigeos().catch((error) => {
+		ubigeosPromise = null
+		throw error
+	})
+
+	return ubigeosPromise
+}
+
+/** Menor es mejor: prioriza coincidencias en el nombre del distrito. */
+function rank(option: UbigeoOption, term: string) {
+	if (option.district === term) {
+		return 0
+	}
+
+	if (option.district.startsWith(term)) {
+		return 1
+	}
+
+	if (option.district.includes(` ${term}`)) {
+		return 2
+	}
+
+	if (option.district.includes(term)) {
+		return 3
+	}
+
+	return option.haystack.includes(term) ? 4 : -1
+}
+
+export async function searchUbigeos(search: string) {
+	const all = await loadUbigeos()
+	const term = normalize(search.trim())
+
+	if (!term) {
+		return all
+			.slice(0, UBIGEO_EMPTY_QUERY_LIMIT)
+			.map(({ value, label }) => ({ value, label }))
+	}
+
+	return all
+		.map((option, index) => ({ option, index, rank: rank(option, term) }))
+		.filter((entry) => entry.rank >= 0)
+		.sort(
+			(a, b) =>
+				a.rank - b.rank ||
+				a.option.district.length - b.option.district.length ||
+				a.index - b.index,
+		)
+		.slice(0, UBIGEO_RESULT_LIMIT)
+		.map(({ option }) => ({ value: option.value, label: option.label }))
 }

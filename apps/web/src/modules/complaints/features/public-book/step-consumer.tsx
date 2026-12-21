@@ -1,4 +1,4 @@
-import type { FC } from 'react'
+import { type FC, useEffect } from 'react'
 import AutocompleteField, {
 	type AutocompleteOption,
 } from '@/shared/components/forms/autocomplete-field'
@@ -23,7 +23,7 @@ import {
 	validateLegalName,
 	validateRuc,
 } from '../../validation'
-import { searchUbigeos } from './api'
+import { loadUbigeos, searchUbigeos } from './api'
 
 export interface CountryOption {
 	id: string
@@ -129,6 +129,11 @@ export const StepConsumer: FC<StepConsumerProps> = ({
 	disabled,
 }) => {
 	const phoneCodeOptions = getPhoneCodeOptions(countries)
+
+	// Precarga todos los distritos para que la búsqueda sea local e instantánea
+	useEffect(() => {
+		loadUbigeos().catch(() => {})
+	}, [])
 
 	const isNatural = values.personType === 'natural'
 	const isJuridical = values.personType === 'juridical'

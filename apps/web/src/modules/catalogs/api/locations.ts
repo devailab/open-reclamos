@@ -1,5 +1,11 @@
 import { OpListCountries, OpListUbigeos } from '@open-reclamos/rpc-client'
-import { listRecords, type Request, record, text } from '@/shared/api/responses'
+import {
+	listRecords,
+	parsePage,
+	type Request,
+	record,
+	text,
+} from '@/shared/api/responses'
 import { rpc } from '@/shared/api/rpc'
 import type { AutocompleteOption } from '@/shared/components/forms/autocomplete-field'
 
@@ -30,20 +36,41 @@ export async function searchUbigeos(
 	)
 }
 
-export function getCountries(signal?: AbortSignal, request: Request = rpc) {
-	return listRecords(
-		OpListCountries,
-		(value) => {
-			const data = record(value)
+let countriesPromise: Promise<CountryRow[]> | null = null
 
-			return {
-				id: text(data.id),
-				name: text(data.name),
-				iso2: text(data.iso2),
-				phoneCode: text(data.phone_code),
-			}
-		},
-		signal,
-		request,
-	)
+interface CountryRow {
+	id: string
+	name: string
+	iso2: string
+	phoneCode: string
+}
+
+export function getCountries(
+	signal?: AbortSignal,
+	request: Request = rpc,
+): Promise<CountryRow[]> {
+	signal?.throwIfAborted()
+
+	countriesPromise ??= request<unknown>(OpListCountries, {
+		filters: { all: true },
+	})
+		.then(
+			(response) =>
+				parsePage(response, (value) => {
+					const data = record(value)
+
+					return {
+						id: text(data.id),
+						name: text(data.name),
+						iso2: text(data.iso2),
+						phoneCode: text(data.phone_code),
+					}
+				}).rows,
+		)
+		.catch((error) => {
+			countriesPromise = null
+			throw error
+		})
+
+	return countriesPromise
 }
