@@ -157,6 +157,7 @@ export function SetupStepOrganization({
 
 	return (
 		<form
+			noValidate
 			className='space-y-4'
 			onSubmit={async (event) => {
 				event.preventDefault()

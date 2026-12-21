@@ -26,7 +26,7 @@ func ValidEmail(email string) bool {
 }
 
 // ValidPassword aplica la política de longitud de contraseñas.
-func ValidPassword(password string) bool { return len(password) >= 12 && len(password) <= 256 }
+func ValidPassword(password string) bool { return len(password) >= 8 && len(password) <= 256 }
 
 // Digits indica si v tiene exactamente n dígitos.
 func Digits(v string, n int) bool {

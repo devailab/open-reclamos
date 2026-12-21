@@ -147,7 +147,7 @@ export const MailVerifyEmailBody =
 export const MailVerifyEmailSubject = 'Código de verificación — Open Reclamos'
 export const MsgAPIKeyNameRequired = 'El nombre de la clave es requerido.'
 export const MsgAccountDataRequired =
-	'Nombres, apellidos, email y contraseña de entre 12 y 256 caracteres son requeridos.'
+	'Nombres, apellidos, email y contraseña de entre 8 y 256 caracteres son requeridos.'
 export const MsgAlreadyAnswered = 'El reclamo ya tiene respuesta.'
 export const MsgAlreadyAnsweredOfficial =
 	'El reclamo ya tiene respuesta oficial.'
@@ -163,6 +163,8 @@ export const MsgDatabaseNotReady = 'La base de datos no está configurada.'
 export const MsgDeadlineRange = 'El plazo debe estar entre 1 y 365 días.'
 export const MsgDeliveryAlreadySent = 'La entrega ya fue enviada.'
 export const MsgDenied = 'No tienes acceso a esta operación.'
+export const MsgDescriptionRequired =
+	'El detalle del reclamo o queja es obligatorio.'
 export const MsgEmailCodeInvalid =
 	'El código es incorrecto o venció. Solicita uno nuevo.'
 export const MsgEmailSendFailed = 'No se pudo enviar el correo.'
@@ -238,7 +240,7 @@ export const MsgInvalidUser = 'Usuario inválido.'
 export const MsgInvalidWebhook = 'Webhook inválido.'
 export const MsgInvalidWebhookData = 'Datos de webhook inválidos.'
 export const MsgInvitationAccountRequired =
-	'Nombres, apellidos y contraseña de al menos 12 caracteres son requeridos.'
+	'Nombres, apellidos y contraseña de al menos 8 caracteres son requeridos.'
 export const MsgInvitationBody = 'Ingresa a '
 export const MsgInvitationEmailMismatch =
 	'El email no corresponde a la invitación.'
@@ -261,7 +263,7 @@ export const MsgOrganizationAndStoreRequired =
 export const MsgOrganizationDataRequired =
 	'Nombre, razón social y dirección son requeridos.'
 export const MsgPasswordLength =
-	'La contraseña debe tener entre 12 y 256 caracteres.'
+	'La contraseña debe tener entre 8 y 256 caracteres.'
 export const MsgPhysicalStoreAddress =
 	'La tienda física necesita distrito y dirección.'
 export const MsgPlatformPasswordInvalid = 'La contraseña es incorrecta.'
@@ -276,7 +278,8 @@ export const MsgReasonCycle =
 export const MsgReceiptMetadataMissing = 'metadatos de constancia incompletos'
 export const MsgReceiptPageLimit = 'la constancia excede los límites de página'
 export const MsgRecoveryPasswordLength =
-	'Contraseña de entre 12 y 256 caracteres requerida.'
+	'Contraseña de entre 8 y 256 caracteres requerida.'
+export const MsgRequestRequired = 'La solución solicitada es obligatoria.'
 export const MsgResponseTooLong = 'La respuesta es demasiado larga.'
 export const MsgSAMLCertificateExpired = 'Certificado SAML vencido o inválido.'
 export const MsgSAMLCertificateInvalid = 'Certificado SAML inválido.'

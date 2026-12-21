@@ -1,5 +1,5 @@
 import { cp, mkdir, rm } from 'node:fs/promises'
-import { root, run } from './run'
+import { exe, root, run } from './run'
 
 const web = `${root}/apps/web/dist`
 const embedded = `${root}/apps/api/internal/shared/assets/web`
@@ -33,11 +33,11 @@ await run(
 		'-ldflags',
 		`-s -w -X main.version=${version}`,
 		'-o',
-		`${root}/dist/open-reclamos`,
+		`${root}/dist/open-reclamos${exe}`,
 		'./cmd/open-reclamos',
 	],
 	`${root}/apps/api`,
 	{ ...process.env, CGO_ENABLED: '0' },
 )
 
-console.info('\n✔ Binario generado en dist/open-reclamos')
+console.info(`\n✔ Binario generado en dist/open-reclamos${exe}`)

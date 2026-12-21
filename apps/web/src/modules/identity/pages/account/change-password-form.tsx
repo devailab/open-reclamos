@@ -89,7 +89,7 @@ export function ChangePasswordForm() {
 					Cambiar contraseña
 				</CardTitle>
 				<CardDescription>
-					Usa entre 12 y 256 caracteres. Recomendamos combinar letras,
+					Usa entre 8 y 256 caracteres. Recomendamos combinar letras,
 					números y símbolos. Necesitas tu contraseña local actual.
 					Este cambio no modifica la contraseña de tu proveedor SSO.
 				</CardDescription>
@@ -109,7 +109,7 @@ export function ChangePasswordForm() {
 					<TextField
 						{...register('newPassword')}
 						label='Nueva contraseña'
-						placeholder='Mínimo 12 caracteres'
+						placeholder='Mínimo 8 caracteres'
 						type='password'
 						validate={validateNewPassword}
 						prefix={<IcLock className='size-3.5' />}

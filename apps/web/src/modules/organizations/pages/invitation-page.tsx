@@ -127,7 +127,7 @@ function InvitationContent({ token }: { token: string }) {
 					<CardDescription>
 						{existingAccount
 							? 'Ingresa la contraseña actual de la cuenta invitada.'
-							: 'Usa una contraseña de entre 12 y 256 caracteres.'}
+							: 'Usa una contraseña de entre 8 y 256 caracteres.'}
 					</CardDescription>
 				</CardHeader>
 				<CardContent>
